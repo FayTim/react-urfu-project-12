@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router'
 import { Alert, Anchor, Button, Container, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import useAuthStore from '../store/auth.js'
-
+import { useTranslation } from 'react-i18next'
 
 const LoginPage = () => {
+    const { t } = useTranslation()
     const navigate = useNavigate()
     const logIn = useAuthStore((state) => state.logIn)
     const [error, setError] = useState(null)
@@ -27,11 +28,11 @@ const LoginPage = () => {
             })
 
             if (response.status === 401) {
-                setError('Неверные имя пользователя или пароль')
+                setError(t('errors.auth'))
                 return
             }
             if (!response.ok) {
-                setError('Ошибка сервера. Попробуйте позже')
+                setError(t('errors.server'))
                 return
             }
 
@@ -39,7 +40,7 @@ const LoginPage = () => {
             navigate('/')
         }
         catch {
-            setError('Ошибка сети. Проверьте соединение')
+            setError(t('errors.network'))
         }
         finally {
             setLoading(false)
@@ -48,12 +49,12 @@ const LoginPage = () => {
 
     return (
         <Container size="xs" mt="xl">
-            <Title order={1} mb="md">Войти</Title>
+            <Title order={1} mb="md">{t('login.title')}</Title>
             <form onSubmit={form.onSubmit(handleSubmit)}>
                 <Stack>
                     {error && <Alert color="red">{error}</Alert>}
                     <TextInput
-                        label="Ваш ник"
+                        label={t('login.username')}
                         name="username"
                         autoComplete="username"
                         required
@@ -61,18 +62,18 @@ const LoginPage = () => {
                         {...form.getInputProps('username')}
                     />
                     <PasswordInput
-                        label="Пароль"
+                        label={t('login.password')}
                         name="password"
                         autoComplete="current-password"
                         required
                         key={form.key('password')}
                         {...form.getInputProps('password')}
                     />
-                    <Button type="submit" loading={loading}>Войти</Button>
+                    <Button type="submit" loading={loading}>{t('login.submit')}</Button>
                 </Stack>
             </form>
             <Text mt="md">
-                Нет аккаунта? <Anchor component={Link} to="/signup">Регистрация</Anchor>
+                {t('login.noAccount')} <Anchor component={Link} to="/signup">{t('login.signup')}</Anchor>
             </Text>
         </Container>
     )

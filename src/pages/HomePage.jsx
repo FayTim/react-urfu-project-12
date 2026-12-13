@@ -9,8 +9,10 @@ import MessageForm from '../components/MessageForm.jsx'
 import useChatSocket from '../hooks/useChatSocket.js'
 import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
+import {useTranslation} from "react-i18next";
 
 const MessageList = ({ messages }) => {
+    const { t } = useTranslation()
     const bottomRef = useRef(null)
 
     useEffect(() => {
@@ -28,6 +30,7 @@ const MessageList = ({ messages }) => {
 }
 
 const Chat = ({ token, socket }) => {
+    const { t } = useTranslation()
     const connected = useChatSocket(socket, token)
     const logOut = useAuthStore((state) => state.logOut)
     const currentChannelId = useUiStore((state) => state.currentChannelId)
@@ -52,7 +55,7 @@ const Chat = ({ token, socket }) => {
     const channels = channelsQuery.data
     const allMessages = messagesQuery.data
 
-    if (error && (!channels || !allMessages)) return <Alert color="red">Не удалось загрузить данные</Alert>
+    if (error && (!channels || !allMessages)) return <Alert color="red">{t('errors.load')}</Alert>
     if (!channels || !allMessages) return <Loader m="xl" />
 
     const current = channels.find(({ id }) => id === currentChannelId) ?? channels[0]
@@ -62,9 +65,9 @@ const Chat = ({ token, socket }) => {
         <Flex h="100%">
             <ChannelList channels={channels} currentId={current.id} />
             <Stack flex={1} p="md" miw={0} mih={0}>
-                <Title order={4}># {current.name}</Title>
+                <Title order={4}>{t('chat.channelName', { name: current.name })}</Title>
                 <MessageList key={`list-${current.id}`} messages={messages} />
-                {!connected && <Alert color="yellow">Нет соединения. Переподключаемся...</Alert>}
+                {!connected && <Alert color="yellow">{t('chat.reconnecting')}</Alert>}
                 <MessageForm key={`form-${current.id}`} channelId={current.id} />
             </Stack>
             <ChannelModals channels={channels} />

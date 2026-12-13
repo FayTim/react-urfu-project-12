@@ -3,8 +3,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Anchor, Button, Group } from '@mantine/core'
 import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
+import {useTranslation} from "react-i18next";
 
 const Header = () => {
+    const { t } = useTranslation()
     const token = useAuthStore((state) => state.token)
     const logOut = useAuthStore((state) => state.logOut)
     const navigate = useNavigate()
@@ -19,8 +21,8 @@ const Header = () => {
 
     return (
         <Group component="header" justify="space-between" px="md" py="sm" style={{ borderBottom: '1px solid #dee2e6' }}>
-            <Anchor component={Link} to="/" fw={700}>Hexlet Chat</Anchor>
-            {token && <Button onClick={handleLogOut}>Выйти</Button>}
+            <Anchor component={Link} to="/" fw={700}>{t('appName')}</Anchor>
+            {token && <Button onClick={handleLogOut}>{t('logOut')}</Button>}
         </Group>
     )
 }

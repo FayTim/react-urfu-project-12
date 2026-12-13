@@ -4,8 +4,10 @@ import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { sendMessage } from '../api.js'
 import { addItem } from '../cache.js'
 import useAuthStore from '../store/auth.js'
+import {useTranslation} from "react-i18next";
 
 const MessageForm = ({ channelId }) => {
+    const { t } = useTranslation()
     const [body, setBody] = useState('')
     const inputRef = useRef(null)
     const { token, username, logOut } = useAuthStore()
@@ -37,20 +39,20 @@ const MessageForm = ({ channelId }) => {
         <form onSubmit={handleSubmit}>
             <Stack gap="xs">
                 {mutation.isError && (
-                    <Text c="red" size="sm">Сообщение не отправлено. Проверьте сеть и попробуйте ещё раз.</Text>
+                    <Text c="red" size="sm">{t('errors.send')}</Text>
                 )}
                 <Group wrap="nowrap">
                     <TextInput
                         ref={inputRef}
                         flex={1}
-                        aria-label="Новое сообщение"
-                        placeholder="Введите сообщение..."
+                        aria-label={t('chat.newMessage')}
+                        placeholder={t('chat.placeholder')}
                         value={body}
                         readOnly={mutation.isPending}
                         onChange={(event) => setBody(event.currentTarget.value)}
                     />
                     <Button type="submit" loading={mutation.isPending} disabled={!body.trim()}>
-                        Отправить
+                        {t('chat.send')}
                     </Button>
                 </Group>
             </Stack>

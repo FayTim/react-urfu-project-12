@@ -5,8 +5,10 @@ import { createChannel, removeChannel, renameChannel } from '../api.js'
 import { addItem, removeFromCache, renameInCache } from '../cache.js'
 import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
+import {useTranslation} from "react-i18next";
 
 const useChannelMutation = (mutationFn, onSuccess) => {
+    const { t } = useTranslation()
     const logOut = useAuthStore((state) => state.logOut)
     const closeModal = useUiStore((state) => state.closeModal)
 
@@ -25,15 +27,15 @@ const useChannelMutation = (mutationFn, onSuccess) => {
     })
 }
 
-const checkLength = hasLength({ min: 3, max: 20 }, 'От 3 до 20 символов')
-
 const NameModal = ({ title, initialName, channels, mutation }) => {
+    const { t } = useTranslation()
+    const checkLength = hasLength({ min: 3, max: 20 }, t('errors.length'))
     const closeModal = useUiStore((state) => state.closeModal)
     const form = useForm({
         initialValues: { name: initialName },
         validate: {
             name: (value) => checkLength(value)
-                ?? (channels.some(({ name }) => name === value.trim()) ? 'Такой канал уже есть' : null),
+                ?? (channels.some(({ name }) => name === value.trim()) ? t('errors.channelExists') : null),
         },
     })
 
@@ -42,14 +44,14 @@ const NameModal = ({ title, initialName, channels, mutation }) => {
             <form onSubmit={form.onSubmit(({ name }) => !mutation.isPending && mutation.mutate(name.trim()))}>
                 <TextInput
                     data-autofocus
-                    aria-label="Имя канала"
+                    aria-label={t('modals.channelName')}
                     onFocus={(event) => event.target.select()}
                     {...form.getInputProps('name')}
                 />
-                {mutation.isError && <Text c="red" size="sm">Не удалось сохранить. Попробуйте ещё раз.</Text>}
+                {mutation.isError && <Text c="red" size="sm">{t('errors.save')}</Text>}
                 <Group justify="flex-end" mt="md">
-                    <Button variant="default" onClick={closeModal}>Отменить</Button>
-                    <Button type="submit" loading={mutation.isPending}>Отправить</Button>
+                    <Button variant="default" onClick={closeModal}>{t('modals.cancel')}</Button>
+                    <Button type="submit" loading={mutation.isPending}>{t('modals.submit')}</Button>
                 </Group>
             </form>
         </Modal>
@@ -68,10 +70,11 @@ const AddModal = ({ channels }) => {
         },
     )
 
-    return <NameModal title="Добавить канал" initialName="" channels={channels} mutation={mutation} />
+    return <NameModal title={t('modals.addTitle')} initialName="" channels={channels} mutation={mutation} />
 }
 
 const RenameModal = ({ channels, channel }) => {
+    const { t } = useTranslation()
     const token = useAuthStore((state) => state.token)
     const queryClient = useQueryClient()
     const mutation = useChannelMutation(
@@ -79,10 +82,11 @@ const RenameModal = ({ channels, channel }) => {
         (updated) => renameInCache(queryClient, token, updated),
     )
 
-    return <NameModal title="Переименовать канал" initialName={channel.name} channels={channels} mutation={mutation} />
+    return <NameModal title={t('modals.renameTitle')} initialName={channel.name} channels={channels} mutation={mutation} />
 }
 
 const RemoveModal = ({ channel }) => {
+    const { t } = useTranslation()
     const token = useAuthStore((state) => state.token)
     const closeModal = useUiStore((state) => state.closeModal)
     const queryClient = useQueryClient()
@@ -97,13 +101,13 @@ const RemoveModal = ({ channel }) => {
     }
 
     return (
-        <Modal opened onClose={closeModal} title="Удалить канал">
+        <Modal opened onClose={closeModal} title={t('modals.removeTitle')}>
             <form onSubmit={handleSubmit}>
-                <Text>Удалить канал # {channel.name} вместе с сообщениями?</Text>
-                {mutation.isError && <Text c="red" size="sm">Не удалось удалить. Попробуйте ещё раз.</Text>}
+                <Text>{t('modals.confirmRemove', { name: channel.name })}</Text>
+                {mutation.isError && <Text c="red" size="sm">{t('errors.remove')}</Text>}
                 <Group justify="flex-end" mt="md">
-                    <Button variant="default" onClick={closeModal}>Отменить</Button>
-                    <Button data-autofocus type="submit" color="red" loading={mutation.isPending}>Удалить</Button>
+                    <Button variant="default" onClick={closeModal}>{t('errors.cancel')}</Button>
+                    <Button data-autofocus type="submit" color="red" loading={mutation.isPending}>{t('modals.remove')}</Button>
                 </Group>
             </form>
         </Modal>

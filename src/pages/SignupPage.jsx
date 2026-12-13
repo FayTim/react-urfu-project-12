@@ -3,10 +3,12 @@ import { Link, useNavigate } from 'react-router'
 import { Alert, Anchor, Button, Container, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import useAuthStore from '../store/auth.js'
+import {useTranslation} from "react-i18next";
 
 const required = 'Обязательное поле'
 
 const SignupPage = () => {
+    const { t } = useTranslation()
     const navigate = useNavigate()
     const logIn = useAuthStore((state) => state.logIn)
     const [error, setError] = useState(null)
@@ -18,16 +20,16 @@ const SignupPage = () => {
         validate: {
             username: (value) => {
                 const { length } = value.trim()
-                if (length === 0) return required
-                return length < 3 || length > 20 ? 'От 3 до 20 символов' : null
+                if (length === 0) return t('errors.required')
+                return length < 3 || length > 20 ? t('errors.length') : null
             },
             password: (value) => {
-                if (!value) return required
-                return value.length < 6 ? 'Не менее 6 символов' : null
+                if (!value) return t('errors.required')
+                return value.length < 6 ? t('errors.passwordLength') : null
             },
             confirmPassword: (value, values) => {
-                if (!value) return required
-                return value !== values.password ? 'Пароли должны совпадать' : null
+                if (!value) return t('errors.required')
+                return value !== values.password ? t('errors.passwordMatch') : null
             },
         },
     })
@@ -43,11 +45,11 @@ const SignupPage = () => {
             })
 
             if (response.status === 409) {
-                setError('Такой пользователь уже существует')
+                setError(t('errors.userExists'))
                 return
             }
             if (!response.ok) {
-                setError('Ошибка сервера. Попробуйте позже')
+                setError(t('errors.server'))
                 return
             }
 
@@ -55,7 +57,7 @@ const SignupPage = () => {
             navigate('/')
         }
         catch {
-            setError('Ошибка сети. Проверьте соединение')
+            setError(t('errors.network'))
         }
         finally {
             setLoading(false)
@@ -64,36 +66,36 @@ const SignupPage = () => {
 
     return (
         <Container size="xs" mt="xl">
-            <Title order={1} mb="md">Регистрация</Title>
+            <Title order={1} mb="md">{t('signup.title')}</Title>
             <form onSubmit={form.onSubmit(handleSubmit)}>
                 <Stack>
                     {error && <Alert color="red">{error}</Alert>}
                     <TextInput
-                        label="Имя пользователя"
+                        label={t('signup.username')}
                         autoComplete="username"
                         withAsterisk
                         key={form.key('username')}
                         {...form.getInputProps('username')}
                     />
                     <PasswordInput
-                        label="Пароль"
+                        label={t('signup.password')}
                         autoComplete="new-password"
                         withAsterisk
                         key={form.key('password')}
                         {...form.getInputProps('password')}
                     />
                     <PasswordInput
-                        label="Подтвердите пароль"
+                        label={t('signup.confirmPassword')}
                         autoComplete="new-password"
                         withAsterisk
                         key={form.key('confirmPassword')}
                         {...form.getInputProps('confirmPassword')}
                     />
-                    <Button type="submit" loading={loading}>Зарегистрироваться</Button>
+                    <Button type="submit" loading={loading}>{t('signup.submit')}</Button>
                 </Stack>
             </form>
             <Text mt="md">
-                Уже есть аккаунт? <Anchor component={Link} to="/login">Войти</Anchor>
+                {t('signup.hasAccount')} <Anchor component={Link} to="/login">{t('signup.login')}</Anchor>
             </Text>
         </Container>
     )
