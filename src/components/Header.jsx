@@ -22,6 +22,9 @@ const Header = () => {
     return (
         <Group component="header" justify="space-between" px="md" py="sm" style={{ borderBottom: '1px solid #dee2e6' }}>
             <Anchor component={Link} to="/" fw={700}>{t('appName')}</Anchor>
+            <Button color="red" onClick={() => { throw new Error('Sentry test') }}>
+                Test error
+            </Button>
             {token && <Button onClick={handleLogOut}>{t('logOut')}</Button>}
         </Group>
     )
