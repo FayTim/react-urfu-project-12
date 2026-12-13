@@ -10,6 +10,7 @@ import useChatSocket from '../hooks/useChatSocket.js'
 import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
 import {useTranslation} from "react-i18next";
+import { notifyError } from '../notify.js'
 
 const MessageList = ({ messages }) => {
     const { t } = useTranslation()
@@ -49,8 +50,13 @@ const Chat = ({ token, socket }) => {
     const error = channelsQuery.error ?? messagesQuery.error
 
     useEffect(() => {
-        if (error?.status === 401) logOut()
-    }, [error, logOut])
+        if (!error) return
+        if (error.status === 401) {
+            logOut()
+            return
+        }
+        notifyError(t(error.status ? 'errors.load' : 'errors.network'), { id: 'load' })
+    }, [error, logOut, t])
 
     const channels = channelsQuery.data
     const allMessages = messagesQuery.data

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { addItem, removeFromCache, renameInCache } from '../cache.js'
+import {useTranslation} from "react-i18next";
+import {hideNotification, notifyError} from "../notify.js";
 
 const useChatSocket = (socket, token) => {
     const queryClient = useQueryClient()
     const [connected, setConnected] = useState(true)
+    const { t } = useTranslation()
 
     useEffect(() => {
         const add = async (name, item) => {
@@ -17,23 +20,41 @@ const useChatSocket = (socket, token) => {
             queryClient.setQueryData(queryKey, (old) => addItem(old, item))
         }
 
+        const showOffline = () => {
+            setConnected(false)
+            notifyError(t('errors.network'), { id: 'network', autoClose: false })
+        }
+        const showOnline = () => {
+            setConnected(true)
+            hideNotification('network')
+        }
+        const onBrowserOnline = () => {
+            if (socket.connected) showOnline()
+        }
+
         const handlers = {
             newMessage: (message) => add('messages', message),
             newChannel: (channel) => add('channels', channel),
             renameChannel: (channel) => renameInCache(queryClient, token, channel),
             removeChannel: ({ id }) => removeFromCache(queryClient, token, id),
             connect: () => {
-                setConnected(true)
+                showOnline()
                 queryClient.invalidateQueries({ queryKey: ['channels', token] })
                 queryClient.invalidateQueries({ queryKey: ['messages', token] })
             },
-            disconnect: () => setConnected(false),
-            connect_error: () => setConnected(false),
+            disconnect: showOffline,
+            connect_error: showOffline,
         }
 
         Object.entries(handlers).forEach(([event, handler]) => socket.on(event, handler))
 
+        window.addEventListener('offline', showOffline)
+        window.addEventListener('online', onBrowserOnline)
+
         return () => {
+            window.removeEventListener('offline', showOffline)
+            window.removeEventListener('online', onBrowserOnline)
+            hideNotification('network')
             Object.entries(handlers).forEach(([event, handler]) => socket.off(event, handler))
         }
     }, [socket, token, queryClient])

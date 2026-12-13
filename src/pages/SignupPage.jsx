@@ -4,6 +4,7 @@ import { Alert, Anchor, Button, Container, PasswordInput, Stack, Text, TextInput
 import { useForm } from '@mantine/form'
 import useAuthStore from '../store/auth.js'
 import {useTranslation} from "react-i18next";
+import { notifyError } from '../notify.js'
 
 const required = 'Обязательное поле'
 
@@ -57,7 +58,7 @@ const SignupPage = () => {
             navigate('/')
         }
         catch {
-            setError(t('errors.network'))
+            notifyError(t('errors.network'))
         }
         finally {
             setLoading(false)

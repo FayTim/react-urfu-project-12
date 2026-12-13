@@ -6,6 +6,7 @@ import { addItem, removeFromCache, renameInCache } from '../cache.js'
 import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
 import {useTranslation} from "react-i18next";
+import { notifySuccess } from '../notify.js'
 
 const useChannelMutation = (mutationFn, onSuccess) => {
     const { t } = useTranslation()
@@ -59,6 +60,7 @@ const NameModal = ({ title, initialName, channels, mutation }) => {
 }
 
 const AddModal = ({ channels }) => {
+    const { t } = useTranslation()
     const token = useAuthStore((state) => state.token)
     const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
     const queryClient = useQueryClient()
@@ -67,7 +69,8 @@ const AddModal = ({ channels }) => {
         (channel) => {
             queryClient.setQueryData(['channels', token], (old) => addItem(old, channel))
             setCurrentChannelId(channel.id)
-        },
+            notifySuccess(t('toasts.channelAdded'))
+            },
     )
 
     return <NameModal title={t('modals.addTitle')} initialName="" channels={channels} mutation={mutation} />
@@ -79,7 +82,10 @@ const RenameModal = ({ channels, channel }) => {
     const queryClient = useQueryClient()
     const mutation = useChannelMutation(
         (name) => renameChannel(token, channel.id, name),
-        (updated) => renameInCache(queryClient, token, updated),
+        (updated) => {
+            renameInCache(queryClient, token, updated)
+            notifySuccess(t('toasts.channelRenamed'))
+        },
     )
 
     return <NameModal title={t('modals.renameTitle')} initialName={channel.name} channels={channels} mutation={mutation} />
@@ -92,7 +98,10 @@ const RemoveModal = ({ channel }) => {
     const queryClient = useQueryClient()
     const mutation = useChannelMutation(
         () => removeChannel(token, channel.id),
-        () => removeFromCache(queryClient, token, channel.id),
+        () => {
+            removeFromCache(queryClient, token, channel.id)
+            notifySuccess(t('toasts.channelRemoved'))
+        },
     )
 
     const handleSubmit = (event) => {
@@ -106,7 +115,7 @@ const RemoveModal = ({ channel }) => {
                 <Text>{t('modals.confirmRemove', { name: channel.name })}</Text>
                 {mutation.isError && <Text c="red" size="sm">{t('errors.remove')}</Text>}
                 <Group justify="flex-end" mt="md">
-                    <Button variant="default" onClick={closeModal}>{t('errors.cancel')}</Button>
+                    <Button variant="default" onClick={closeModal}>{t('modals.cancel')}</Button>
                     <Button data-autofocus type="submit" color="red" loading={mutation.isPending}>{t('modals.remove')}</Button>
                 </Group>
             </form>

@@ -60,5 +60,10 @@ export default {
             save: 'Не удалось сохранить. Попробуйте ещё раз.',
             remove: 'Не удалось удалить. Попробуйте ещё раз.',
         },
+        toasts: {
+            channelAdded: 'Канал создан',
+            channelRenamed: 'Канал переименован',
+            channelRemoved: 'Канал удалён',
+        },
     },
 }
