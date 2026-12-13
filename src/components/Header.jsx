@@ -1,8 +1,7 @@
 import { Link, useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Anchor, Button, Group } from '@mantine/core'
-import useAuthStore from '../store/auth.js'
-import useUiStore from '../store/ui.js'
+import { useAuthStore, useUiStoreApi } from '../store/context.js'
 import {useTranslation} from "react-i18next";
 
 const Header = () => {
@@ -11,10 +10,11 @@ const Header = () => {
     const logOut = useAuthStore((state) => state.logOut)
     const navigate = useNavigate()
     const queryClient = useQueryClient()
+    const uiStore = useUiStoreApi()
 
     const handleLogOut = () => {
         logOut()
-        useUiStore.setState({ currentChannelId: null, modal: null })
+        uiStore.setState({ currentChannelId: null, modal: null })
         queryClient.removeQueries()
         navigate('/login')
     }

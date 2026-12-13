@@ -7,8 +7,7 @@ import ChannelList from '../components/ChannelList.jsx'
 import ChannelModals from '../components/ChannelModals.jsx'
 import MessageForm from '../components/MessageForm.jsx'
 import useChatSocket from '../hooks/useChatSocket.js'
-import useAuthStore from '../store/auth.js'
-import useUiStore from '../store/ui.js'
+import { useAuthStore, useUiStore } from '../store/context.js'
 import {useTranslation} from "react-i18next";
 import { notifyError } from '../notify.js'
 

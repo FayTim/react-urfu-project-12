@@ -3,11 +3,11 @@ import { Button, Group, Modal, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { createChannel, removeChannel, renameChannel } from '../api.js'
 import { addItem, removeFromCache, renameInCache } from '../cache.js'
-import useAuthStore from '../store/auth.js'
-import useUiStore from '../store/ui.js'
-import {useTranslation} from "react-i18next";
+import { useAuthStore, useUiStore } from '../store/context.js'
+import { useTranslation } from "react-i18next";
 import { notifySuccess } from '../notify.js'
 import clean from '../profanity.js'
+import { useUiStoreApi } from "../store/context.js";
 
 const useChannelMutation = (mutationFn, onSuccess) => {
     const { t } = useTranslation()
@@ -94,11 +94,12 @@ const RemoveModal = ({ channel }) => {
     const { t } = useTranslation()
     const token = useAuthStore((state) => state.token)
     const closeModal = useUiStore((state) => state.closeModal)
+    const uiStore = useUiStoreApi()
     const queryClient = useQueryClient()
     const mutation = useChannelMutation(
         () => removeChannel(token, channel.id),
         () => {
-            removeFromCache(queryClient, token, channel.id)
+            removeFromCache(queryClient, uiStore, token, id)
             notifySuccess(t('toasts.channelRemoved'))
         },
     )

@@ -1,6 +1,6 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand'
 
-const useUiStore = create((set) => ({
+const createUiStore = () => createStore((set) => ({
     currentChannelId: null,
     modal: null,
     setCurrentChannelId: (id) => set({ currentChannelId: id }),
@@ -8,4 +8,4 @@ const useUiStore = create((set) => ({
     closeModal: () => set({ modal: null }),
 }))
 
-export default useUiStore
+export default createUiStore

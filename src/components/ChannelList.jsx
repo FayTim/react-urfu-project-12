@@ -1,5 +1,5 @@
 import { ActionIcon, Box, Group, Menu, NavLink, Stack, Title } from '@mantine/core'
-import useUiStore from '../store/ui.js'
+import { useUiStore } from '../store/context.js'
 import { useTranslation } from 'react-i18next'
 
 const ChannelList = ({ channels, currentId }) => {
@@ -11,7 +11,7 @@ const ChannelList = ({ channels, currentId }) => {
         <Stack w={220} p="md" gap="xs" mih={0} style={{ flexShrink: 0 }}>
             <Group justify="space-between">
                 <Title order={4}>{t('chat.channels')}</Title>
-                <ActionIcon aria-label={t('chat.addChannel')} onClick={() => openModal('add')}>+</ActionIcon>
+                <ActionIcon onClick={() => openModal('add')}>+</ActionIcon>
             </Group>
             <Box flex={1} mih={0} style={{ overflowY: 'auto' }}>
                 {channels.map((channel) => (

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Alert, Anchor, Button, Container, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import useAuthStore from '../store/auth.js'
-import {useTranslation} from "react-i18next";
+import { useAuthStore } from '../store/context.js'
+import { useTranslation } from "react-i18next";
 import { notifyError } from '../notify.js'
 
 const required = 'Обязательное поле'
@@ -58,7 +58,7 @@ const SignupPage = () => {
             navigate('/')
         }
         catch {
-            notifyError(t('errors.network'))
+            notifyError(t('errors.network'), { id: 'network' })
         }
         finally {
             setLoading(false)
@@ -74,14 +74,12 @@ const SignupPage = () => {
                     <TextInput
                         label={t('signup.username')}
                         autoComplete="username"
-                        withAsterisk
                         key={form.key('username')}
                         {...form.getInputProps('username')}
                     />
                     <PasswordInput
                         label={t('signup.password')}
                         autoComplete="new-password"
-                        withAsterisk
                         key={form.key('password')}
                         {...form.getInputProps('password')}
                     />

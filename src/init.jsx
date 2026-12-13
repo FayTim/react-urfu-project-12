@@ -7,6 +7,10 @@ import { Notifications } from '@mantine/notifications'
 import '@mantine/core/styles.css'
 import App from './App.jsx'
 import ru from './locales/ru.js'
+import { notifications } from '@mantine/notifications'
+import createAuthStore from './store/auth.js'
+import createUiStore from './store/ui.js'
+import { StoresContext } from './store/context.js'
 
 const init = async (socket) => {
     const i18n = i18next.createInstance()
@@ -18,16 +22,21 @@ const init = async (socket) => {
     })
     const queryClient = new QueryClient()
 
+    const stores = { authStore: createAuthStore(), uiStore: createUiStore() }
+    notifications.clean()
+
     return (
         <StrictMode>
-            <I18nextProvider i18n={i18n}>
-                <QueryClientProvider client={queryClient}>
-                    <MantineProvider>
-                        <Notifications position="top-right" />
-                        <App socket={socket} />
-                    </MantineProvider>
-                </QueryClientProvider>
-            </I18nextProvider>
+            <StoresContext.Provider value={stores}>
+                <I18nextProvider i18n={i18n}>
+                    <QueryClientProvider client={queryClient}>
+                        <MantineProvider>
+                            <Notifications position="top-right" />
+                            <App socket={socket} />
+                        </MantineProvider>
+                    </QueryClientProvider>
+                </I18nextProvider>
+            </StoresContext.Provider>
         </StrictMode>
     )
 }
