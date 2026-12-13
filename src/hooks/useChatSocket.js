@@ -1,40 +1,40 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { addMessage } from '../api.js'
+import { addItem, removeFromCache, renameInCache } from '../cache.js'
 
 const useChatSocket = (socket, token) => {
     const queryClient = useQueryClient()
     const [connected, setConnected] = useState(true)
 
     useEffect(() => {
-        const queryKey = ['messages', token]
-
-        const onNewMessage = async (message) => {
-            // список ещё загружается: запрашиваем его заново
+        const add = async (name, item) => {
+            const queryKey = [name, token]
             if (!queryClient.getQueryData(queryKey)) {
                 await queryClient.cancelQueries({ queryKey })
                 queryClient.invalidateQueries({ queryKey })
                 return
             }
-            queryClient.setQueryData(queryKey, (old) => addMessage(old, message))
+            queryClient.setQueryData(queryKey, (old) => addItem(old, item))
         }
-        const onConnect = () => {
-            setConnected(true)
-            // догружаем то, что пропустили без связи
-            queryClient.invalidateQueries({ queryKey })
-        }
-        const onDisconnect = () => setConnected(false)
 
-        socket.on('newMessage', onNewMessage)
-        socket.on('connect', onConnect)
-        socket.on('disconnect', onDisconnect)
-        socket.on('connect_error', onDisconnect)
+        const handlers = {
+            newMessage: (message) => add('messages', message),
+            newChannel: (channel) => add('channels', channel),
+            renameChannel: (channel) => renameInCache(queryClient, token, channel),
+            removeChannel: ({ id }) => removeFromCache(queryClient, token, id),
+            connect: () => {
+                setConnected(true)
+                queryClient.invalidateQueries({ queryKey: ['channels', token] })
+                queryClient.invalidateQueries({ queryKey: ['messages', token] })
+            },
+            disconnect: () => setConnected(false),
+            connect_error: () => setConnected(false),
+        }
+
+        Object.entries(handlers).forEach(([event, handler]) => socket.on(event, handler))
 
         return () => {
-            socket.off('newMessage', onNewMessage)
-            socket.off('connect', onConnect)
-            socket.off('disconnect', onDisconnect)
-            socket.off('connect_error', onDisconnect)
+            Object.entries(handlers).forEach(([event, handler]) => socket.off(event, handler))
         }
     }, [socket, token, queryClient])
 

@@ -1,27 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
-import { addMessage, sendMessage } from '../api.js'
+import { sendMessage } from '../api.js'
+import { addItem } from '../cache.js'
 import useAuthStore from '../store/auth.js'
 
 const MessageForm = ({ channelId }) => {
     const [body, setBody] = useState('')
-    const token = useAuthStore((state) => state.token)
-    const username = useAuthStore((state) => state.username)
-    const logOut = useAuthStore((state) => state.logOut)
+    const inputRef = useRef(null)
+    const { token, username, logOut } = useAuthStore()
     const queryClient = useQueryClient()
 
     const mutation = useMutation({
         mutationFn: (message) => sendMessage(token, message),
-        networkMode: 'always', // без сети сразу показываем ошибку
+        networkMode: 'always',
         onSuccess: (message) => {
-            queryClient.setQueryData(['messages', token], (old = []) => addMessage(old, message))
+            queryClient.setQueryData(['messages', token], (old) => addItem(old, message))
             setBody('')
         },
         onError: (error) => {
             if (error.status === 401) logOut()
         },
     })
+
+    useEffect(() => {
+        inputRef.current.focus()
+    }, [mutation.isPending])
 
     const handleSubmit = (event) => {
         event.preventDefault()
@@ -35,8 +39,9 @@ const MessageForm = ({ channelId }) => {
                 {mutation.isError && (
                     <Text c="red" size="sm">Сообщение не отправлено. Проверьте сеть и попробуйте ещё раз.</Text>
                 )}
-                <Group>
+                <Group wrap="nowrap">
                     <TextInput
+                        ref={inputRef}
                         flex={1}
                         aria-label="Новое сообщение"
                         placeholder="Введите сообщение..."
