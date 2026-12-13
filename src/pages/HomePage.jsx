@@ -1,12 +1,15 @@
 import { useEffect } from 'react'
 import { Navigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Flex, Group, Loader, NavLink, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Flex, Loader, NavLink, ScrollArea, Stack, Text, Title } from '@mantine/core'
 import { getChannels, getMessages } from '../api.js'
 import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
+import MessageForm from '../components/MessageForm.jsx'
+import useChatSocket from '../hooks/useChatSocket.js'
 
-const Chat = ({ token }) => {
+const Chat = ({ token, socket }) => {
+    const connected = useChatSocket(socket, token)
     const logOut = useAuthStore((state) => state.logOut)
     const currentChannelId = useUiStore((state) => state.currentChannelId)
     const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
@@ -29,7 +32,7 @@ const Chat = ({ token }) => {
         if (error?.status === 401) logOut()
     }, [error, logOut])
 
-    if (error) return <Alert color="red">Не удалось загрузить данные</Alert>
+    if (error && (!channelsQuery.data || !messagesQuery.data)) return <Alert color="red">Не удалось загрузить данные</Alert>
     if (channelsQuery.isPending || messagesQuery.isPending) return <Loader m="xl" />
 
     const channels = channelsQuery.data
@@ -60,21 +63,17 @@ const Chat = ({ token }) => {
                         <Text key={id}><b>{username}</b>: {body}</Text>
                     ))}
                 </ScrollArea>
-                <form onSubmit={(event) => event.preventDefault()}>
-                    <Group>
-                        <TextInput flex={1} aria-label="Новое сообщение" placeholder="Введите сообщение..." />
-                        <Button type="submit">Отправить</Button>
-                    </Group>
-                </form>
+                {!connected && <Alert color="yellow">Нет соединения. Переподключаемся...</Alert>}
+                <MessageForm channelId={currentChannel?.id} />
             </Stack>
         </Flex>
     )
 }
 
-const HomePage = () => {
+const HomePage = ({ socket }) => {
     const token = useAuthStore((state) => state.token)
 
-    return token ? <Chat token={token} /> : <Navigate to="/login" replace />
+    return token ? <Chat token={token} socket={socket} /> : <Navigate to="/login" replace />
 }
 
 export default HomePage
