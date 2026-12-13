@@ -24,6 +24,7 @@ export default {
             home: 'На главную',
         },
         chat: {
+            currentChannel: 'Канал: {{name}}',
             channels: 'Каналы',
             channelName: '# {{name}}',
             addChannel: 'Добавить канал',

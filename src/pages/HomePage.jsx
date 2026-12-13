@@ -70,7 +70,7 @@ const Chat = ({ token, socket }) => {
         <Flex h="100%">
             <ChannelList channels={channels} currentId={current.id} />
             <Stack flex={1} p="md" miw={0} mih={0}>
-                <Title order={4}>{t('chat.channelName', { name: current.name })}</Title>
+                <Title order={4}>{t('chat.currentChannel', { name: current.name })}</Title>
                 <MessageList key={`list-${current.id}`} messages={messages} />
                 {!connected && <Alert color="yellow">{t('chat.reconnecting')}</Alert>}
                 <MessageForm key={`form-${current.id}`} channelId={current.id} />
