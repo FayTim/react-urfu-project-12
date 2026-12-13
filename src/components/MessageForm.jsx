@@ -4,7 +4,8 @@ import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { sendMessage } from '../api.js'
 import { addItem } from '../cache.js'
 import useAuthStore from '../store/auth.js'
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
+import clean from '../profanity.js'
 
 const MessageForm = ({ channelId }) => {
     const { t } = useTranslation()
@@ -32,7 +33,7 @@ const MessageForm = ({ channelId }) => {
     const handleSubmit = (event) => {
         event.preventDefault()
         if (!body.trim() || mutation.isPending) return
-        mutation.mutate({ body: body.trim(), channelId, username })
+        mutation.mutate({ body: clean(body.trim()), channelId, username })
     }
 
     return (

@@ -7,6 +7,7 @@ import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
 import {useTranslation} from "react-i18next";
 import { notifySuccess } from '../notify.js'
+import clean from '../profanity.js'
 
 const useChannelMutation = (mutationFn, onSuccess) => {
     const { t } = useTranslation()
@@ -36,14 +37,12 @@ const NameModal = ({ title, initialName, channels, mutation }) => {
         initialValues: { name: initialName },
         validate: {
             name: (value) => checkLength(value)
-                ?? (channels.some(({ name }) => name === value.trim()) ? t('errors.channelExists') : null),
-        },
+                ?? (channels.some(({ name }) => name === clean(value.trim())) ? t('errors.channelExists') : null),        },
     })
 
     return (
         <Modal opened onClose={closeModal} title={title}>
-            <form onSubmit={form.onSubmit(({ name }) => !mutation.isPending && mutation.mutate(name.trim()))}>
-                <TextInput
+            <form onSubmit={form.onSubmit(({ name }) => !mutation.isPending && mutation.mutate(clean(name.trim())))}>                <TextInput
                     data-autofocus
                     aria-label={t('modals.channelName')}
                     onFocus={(event) => event.target.select()}
