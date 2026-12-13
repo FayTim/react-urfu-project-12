@@ -59,7 +59,7 @@ const Chat = ({ token, socket }) => {
     const messages = allMessages.filter(({ channelId }) => channelId === current.id)
 
     return (
-        <Flex h="100dvh">
+        <Flex h="100%">
             <ChannelList channels={channels} currentId={current.id} />
             <Stack flex={1} p="md" miw={0} mih={0}>
                 <Title order={4}># {current.name}</Title>
